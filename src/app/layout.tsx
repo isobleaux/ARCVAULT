@@ -1,6 +1,5 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import { Providers } from "@/components/layout/Providers";
+import type { Metadata, Viewport } from "next";
+import { Geist } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -8,29 +7,19 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "ArtistHub — Eight Powerful Modules. One Unified Platform.",
-  description:
-    "Upload music, sell digital products, collect payments, and build your artist brand — all in one place.",
+  title: "Listen — PDF to audiobook",
+  description: "Import any PDF and have it read aloud like an audiobook, with natural pauses and page turns.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  themeColor: "#0a0a0a",
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className="dark">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-neutral-950 text-white`}
-      >
-        <Providers>{children}</Providers>
-      </body>
+      <body className={`${geistSans.variable} antialiased bg-neutral-950 text-white`}>{children}</body>
     </html>
   );
 }

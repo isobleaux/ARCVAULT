@@ -27,7 +27,6 @@ import {
   browserVoiceOptions,
   fetchPremiumVoices,
   whenBrowserVoicesReady,
-  type PremiumVoicesResponse,
   type VoiceOption,
 } from "@/modules/reader/voices";
 import { PdfPageView } from "./PdfPageView";
@@ -39,7 +38,7 @@ const noopSubscribe = () => () => {};
 
 // ─── settings ───────────────────────────────────────────────
 
-const SETTINGS_KEY = "arcvault-reader-settings";
+const SETTINGS_KEY = "listen-settings";
 const SPEEDS = [0.75, 1, 1.15, 1.3, 1.5, 1.75, 2, 2.5, 3];
 
 const DEFAULT_SETTINGS: NarrationSettings = {
@@ -234,7 +233,6 @@ export function ReaderView({ bookId }: { bookId: string }) {
   const [settings, setSettings] = useState<NarrationSettings>(loadSettings);
   const [browserVoices, setBrowserVoices] = useState<VoiceOption[]>([]);
   const [premiumVoices, setPremiumVoices] = useState<VoiceOption[]>([]);
-  const [premiumStatus, setPremiumStatus] = useState<PremiumVoicesResponse | null>(null);
   const [voicesReady, setVoicesReady] = useState(false);
   const [pageTurn, setPageTurn] = useState<{ afterIndex: number; page: number } | null>(null);
   const [panel, setPanel] = useState<Panel>(null);
@@ -267,7 +265,6 @@ export function ReaderView({ bookId }: { bookId: string }) {
       const premium = await fetchPremiumVoices();
       if (cancelled) return;
       setPremiumVoices(premium.options);
-      setPremiumStatus(premium.status);
       setVoicesReady(true);
     });
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
@@ -380,7 +377,7 @@ export function ReaderView({ bookId }: { bookId: string }) {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: loadedBook.title,
       artist: `Page ${displayPage} of ${loadedBook.doc.pageCount}`,
-      album: "ArcVault Reader",
+      album: "Listen",
     });
   }, [loadedBook, displayPage]);
 
@@ -491,7 +488,7 @@ export function ReaderView({ bookId }: { bookId: string }) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-neutral-950 text-neutral-400">
         <p>This book isn&apos;t in your library on this device.</p>
-        <Link href="/reader" className="text-amber-500 hover:text-amber-400">
+        <Link href="/" className="text-amber-500 hover:text-amber-400">
           Back to library
         </Link>
       </div>
@@ -510,7 +507,7 @@ export function ReaderView({ bookId }: { bookId: string }) {
       <header className="sticky top-0 z-30 border-b border-neutral-800 bg-neutral-950/90 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
           <Link
-            href="/reader"
+            href="/"
             className="flex items-center gap-1.5 text-sm text-neutral-400 hover:text-white"
             aria-label="Back to library"
           >
@@ -692,11 +689,6 @@ export function ReaderView({ bookId }: { bookId: string }) {
                 {premiumVoices.map((v) => (
                   <VoiceRow key={v.key} v={v} active={v.key === voiceKey} onPick={(key) => setSettings((s) => ({ ...s, voiceKey: key }))} />
                 ))}
-                {premiumStatus?.enabled && !premiumStatus.signedIn && (
-                  <Link href="/sign-in" className="mb-1 block rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-amber-300 hover:bg-amber-500/20">
-                    Sign in to unlock premium, studio-quality neural voices.
-                  </Link>
-                )}
                 <p className="px-2 pb-1 pt-2 text-[11px] uppercase tracking-wider text-neutral-500">On this device</p>
                 {browserVoices.length === 0 && (
                   <p className="px-2 py-2 text-xs text-neutral-500">Your browser&apos;s default voice will be used.</p>

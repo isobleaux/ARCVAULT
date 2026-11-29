@@ -1,51 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Listen: turn any PDF into an audiobook
 
-## Getting Started
+Drop in a PDF (a book, paper or document) and Listen reads it back to you like an audiobook. It uses natural pauses, understands punctuation, and follows along page by page.
 
-First, run the development server:
+## Run it on your computer
+
+You need [Node.js](https://nodejs.org) (the LTS version, 20 or newer).
 
 ```bash
+git clone https://github.com/isobleaux/ARCVAULT.git listen
+cd listen
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open **http://localhost:3000** in your browser. Press `Ctrl+C` in the terminal to stop it.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+For the fastest, production-quality version, run `npm run build` and then `npm start` instead of `npm run dev`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Using it
 
-## Learn More
+1. **Import a PDF:** drag it onto the page or click the box to choose a file. It's prepared once and saved in your library.
+2. **Press play:** the current sentence is highlighted and the spoken word lights up as it's read.
+3. **Jump around:** click any sentence to start there, use ⏮ ⏭ for the previous or next sentence (⏪ ⏩ for paragraphs), drag the progress bar, type a page number at the top, or open the contents list.
+4. **Change the voice:** click the 🎤 voice button at the bottom left.
+5. **Change the speed:** click the `1×` button (0.75× to 3×).
+6. **Listening settings (⚙):** choose what happens when a page turns (page-flip sound, spoken "Page 12", or silent) and how long to pause at punctuation.
+7. **See the real page:** the 📄 button at the top right shows the original PDF page next to the text.
 
-To learn more about Next.js, take a look at the following resources:
+Shortcuts: **Space** plays and pauses, **← / →** go to the previous or next sentence. Headphone and lock-screen controls work too. Your place in every book is saved automatically.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Getting the most natural voice
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Free:** Listen picks the best voice your device has. **Microsoft Edge** includes very natural "Natural" voices. On a **Mac or iPhone**, download a Premium or Enhanced voice in Settings › Accessibility › Spoken Content, and it appears in the voice list.
+- **Studio quality (optional, paid):** get an API key from [ElevenLabs](https://elevenlabs.io). Copy `.env.example` to `.env.local`, paste the key after `ELEVENLABS_API_KEY=`, and restart the app. Neural voices then appear at the top of the voice list and are used by default. If your credits run out, Listen switches to a built-in voice and keeps reading.
 
-## Deploy on Vercel
+## What it does under the hood
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Reads the layout:** removes running headers, footers and page numbers, rejoins words hyphenated across lines, detects chapter titles, and joins paragraphs that continue onto the next page so a sentence is never cut off by a page turn.
+- **Understands punctuation:** splits sentences without being fooled by "Dr.", "e.g." or initials. Pauses are tuned to the punctuation: short for commas, longer for full stops, questions and ellipses, longer still for paragraph ends and chapters. Text is normalized for speech: "e.g." → "for example", "1914–1918" → "1914 to 1918", "Chapter IV" → "Chapter 4", and citation markers are dropped.
+- **Privacy:** books stay in your browser (IndexedDB). Nothing is uploaded, except the sentence being spoken when you use an ElevenLabs voice.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Limitation: scanned PDFs (photos of pages) have no text layer, so they can't be read aloud without OCR.
 
-## Listen: PDF → audiobook reader
+## Code map
 
-Open **`/reader`** (the **Listen** link in the header) and drop in any PDF: a book, paper or document. It's read back to you like an audiobook.
-
-- **Understands the layout.** Running headers, footers and page numbers are removed. Words hyphenated across lines are rejoined ("narra- / tion" → "narration"). Headings and chapters are detected, and paragraphs that continue onto the next page are stitched together so a sentence is never cut off at a page turn.
-- **Understands punctuation.** Text is split into sentences (abbreviation-safe: "Dr. Watson", "e.g.", initials). Each pause is tuned: short for commas and semicolons, longer for full stops, questions and ellipses, longer again for paragraph ends and chapter titles. Speech is normalized: "e.g." → "for example", dashes become spoken pauses, "1914–1918" → "1914 to 1918", "Chapter IV" → "Chapter 4", and citation/footnote markers are dropped.
-- **Knows when pages turn.** Every sentence knows its page. On a turn you get a soft page-flip sound, a spoken "Page 12", or silence (your choice). The view and the optional original-page panel follow along.
-- **Natural voices.** The most natural voice on the device is picked automatically (Edge "Natural", Apple "Premium/Enhanced", Google voices). For studio-quality narration, set `ELEVENLABS_API_KEY` (optional `ELEVENLABS_MODEL_ID`, default `eleven_multilingual_v2`). Signed-in users then get ElevenLabs neural voices with word-level timing. Each sentence is sent with its neighbours so intonation flows naturally, and the next sentences are prefetched for gapless playback. If the service fails (e.g. quota), the reader falls back to a built-in voice.
-- **Player.** Play/pause, sentence and paragraph skip, 0.75–3× speed, adjustable pause length, a progress bar with time remaining, contents (from the PDF outline or detected chapters), go-to-page, click any sentence to start there, keyboard shortcuts (Space, ←/→) and lock-screen/headphone controls.
-- **Library.** Books and your reading position are stored in the browser (IndexedDB). Nothing is uploaded unless premium voices are used, and then only the text being spoken.
-
-Scanned PDFs (images of pages) have no text layer and need OCR first.
-
-Code: `src/modules/reader/` (text pipeline, narration engine, speech engines), `src/components/reader/` (UI), `src/app/api/tts/` (ElevenLabs proxy).
+- `src/modules/reader/`: PDF text pipeline, speech normalization, narration engine, voice engines
+- `src/components/reader/`: library and reader screens
+- `src/app/api/tts/`: server proxy for ElevenLabs (keeps the API key off the browser)

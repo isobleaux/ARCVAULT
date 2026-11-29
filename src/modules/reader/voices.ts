@@ -83,12 +83,11 @@ export function whenBrowserVoicesReady(timeoutMs = 2500): Promise<void> {
 
 export interface PremiumVoicesResponse {
   enabled: boolean;
-  signedIn: boolean;
   voices: { id: string; name: string; description: string }[];
 }
 
 export async function fetchPremiumVoices(): Promise<{ options: VoiceOption[]; status: PremiumVoicesResponse }> {
-  const empty = { enabled: false, signedIn: false, voices: [] };
+  const empty: PremiumVoicesResponse = { enabled: false, voices: [] };
   try {
     const res = await fetch("/api/tts/voices");
     if (!res.ok) return { options: [], status: empty };
@@ -101,7 +100,7 @@ export async function fetchPremiumVoices(): Promise<{ options: VoiceOption[]; st
       lang: "en",
       score: 100,
     }));
-    return { options: status.signedIn ? options : [], status };
+    return { options, status };
   } catch {
     return { options: [], status: empty };
   }

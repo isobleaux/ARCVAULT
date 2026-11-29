@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getCurrentUser } from "@/lib/auth";
 import { elevenLabsConfigured, synthesize } from "@/modules/reader/elevenlabs.server";
 
 const bodySchema = z.object({
@@ -14,10 +13,6 @@ const bodySchema = z.object({
 export async function POST(req: Request) {
   if (!elevenLabsConfigured()) {
     return NextResponse.json({ error: "Premium voices are not configured on this server." }, { status: 503 });
-  }
-  const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.json({ error: "Sign in to use premium voices." }, { status: 401 });
   }
 
   let data: z.infer<typeof bodySchema>;

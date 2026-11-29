@@ -6,7 +6,7 @@ import type { BookRecord } from "./types";
  * The reading library lives in the browser's IndexedDB: processed text + reading
  * position in `books`, the original PDF bytes in `files` (for the page view).
  */
-const DB_NAME = "arcvault-reader";
+const DB_NAME = "listen-library";
 const DB_VERSION = 1;
 
 function openDb(): Promise<IDBDatabase> {

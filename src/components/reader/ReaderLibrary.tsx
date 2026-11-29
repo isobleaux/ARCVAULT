@@ -4,8 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BookOpen, FileUp, Headphones, Loader2, Trash2, AlertTriangle } from "lucide-react";
-import { Header } from "@/components/layout/Header";
-import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { extractDocument } from "@/modules/reader/pdf-extract";
 import { deleteBook, getBook, hashFile, listBooks, saveBook } from "@/modules/reader/library-store";
@@ -60,7 +58,7 @@ export function ReaderLibrary() {
         const id = await hashFile(data);
         const existing = await getBook(id);
         if (existing) {
-          router.push(`/reader/${id}`);
+          router.push(`/book/${id}`);
           return;
         }
         const { title, doc } = await extractDocument(data, (done, total) =>
@@ -86,7 +84,7 @@ export function ReaderLibrary() {
           position: 0,
         };
         await saveBook(book, data);
-        router.push(`/reader/${id}`);
+        router.push(`/book/${id}`);
       } catch (e) {
         console.error(e);
         setError(
@@ -113,8 +111,7 @@ export function ReaderLibrary() {
 
   return (
     <div className="min-h-screen bg-neutral-950">
-      <Header />
-      <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+      <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
         <div className="mb-8">
           <h1 className="flex items-center gap-3 text-3xl font-bold text-white">
             <Headphones className="h-8 w-8 text-amber-500" />
@@ -210,7 +207,7 @@ export function ReaderLibrary() {
                     key={b.id}
                     className="group relative rounded-xl border border-neutral-800 bg-neutral-900/50 p-4 transition-colors hover:border-neutral-700"
                   >
-                    <Link href={`/reader/${b.id}`} className="flex gap-4">
+                    <Link href={`/book/${b.id}`} className="flex gap-4">
                       <div className="flex h-16 w-12 shrink-0 items-center justify-center rounded-md bg-gradient-to-br from-amber-500/30 to-amber-700/10 ring-1 ring-amber-500/20">
                         <BookOpen className="h-5 w-5 text-amber-400" />
                       </div>
@@ -225,15 +222,16 @@ export function ReaderLibrary() {
                         </div>
                       </div>
                     </Link>
-                    <Button
-                      variant="ghost"
-                      size="sm"
+                    <button
                       aria-label={`Remove ${b.title}`}
-                      className="absolute right-2 top-2 h-8 w-8 p-0 opacity-60 hover:opacity-100"
-                      onClick={() => void remove(b.id)}
+                      title="Remove from library"
+                      className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-lg text-neutral-400 opacity-60 transition-colors hover:bg-neutral-800 hover:text-white hover:opacity-100"
+                      onClick={() => {
+                        if (window.confirm(`Remove “${b.title}” from your library?`)) void remove(b.id);
+                      }}
                     >
                       <Trash2 className="h-4 w-4" />
-                    </Button>
+                    </button>
                   </li>
                 );
               })}
