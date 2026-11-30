@@ -28,7 +28,7 @@ For the fastest, production-quality version, run `npm run build` and then `npm s
 
 The Mac has to be on, with `npm start` running in the terminal. Books you import on the iPhone are saved on the iPhone.
 
-**Anywhere (put it online):** deploy the repository to [Vercel](https://vercel.com) (free for personal use). You get a permanent `https://` address that works on any network, and you add it to the home screen the same way.
+**Anywhere (put it online):** deploy it to Vercel (see below). You get a permanent `https://` address that works on any network, and you add it to the home screen the same way.
 
 **iPhone tips:**
 - If you hear nothing, check the **silent switch** and the volume.
@@ -51,6 +51,17 @@ Shortcuts: **Space** plays and pauses, **← / →** go to the previous or next 
 
 - **Free:** Listen picks the best voice your device has. **Microsoft Edge** includes very natural "Natural" voices. On a **Mac or iPhone**, download a Premium or Enhanced voice in Settings › Accessibility › Spoken Content, and it appears in the voice list.
 - **Studio quality (optional, paid):** get an API key from [ElevenLabs](https://elevenlabs.io). Copy `.env.example` to `.env.local`, paste the key after `ELEVENLABS_API_KEY=`, and restart the app. Neural voices then appear at the top of the voice list and are used by default. If your credits run out, Listen switches to a built-in voice and keeps reading.
+
+## Put it online with Vercel (free)
+
+1. Sign in at [vercel.com](https://vercel.com) with **Continue with GitHub**.
+2. Click **Add New… → Project**, find this repository and click **Import**. If you don't see it, click **Configure GitHub App** and give Vercel access to it.
+3. Before you deploy, open **Environment Variables** and add:
+   - `APP_PASSWORD`: a password of your choice. Anyone opening the app must enter it once per device.
+   - `ELEVENLABS_API_KEY` (optional): for studio-quality voices.
+4. Click **Deploy**. When it finishes you get an address like `https://listen-yourname.vercel.app`.
+
+Every push to `main` redeploys automatically. If you change an environment variable later, go to **Deployments → ⋯ → Redeploy** so it takes effect.
 
 ## What it does under the hood
 
