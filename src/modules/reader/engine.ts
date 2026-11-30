@@ -110,6 +110,7 @@ export class NarrationEngine {
 
   play(from?: number) {
     unlockAudio();
+    this.speaker.unlock();
     if (from === undefined && this.state.status === "paused" && this.natPaused) {
       this.natPaused = false;
       this.speaker.resume();

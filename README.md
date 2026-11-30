@@ -17,6 +17,24 @@ Then open **http://localhost:3000** in your browser. Press `Ctrl+C` in the termi
 
 For the fastest, production-quality version, run `npm run build` and then `npm start` instead of `npm run dev`.
 
+## Use it on your iPhone
+
+**At home (same Wi-Fi as your Mac):**
+
+1. On the Mac, in the `listen` folder, run `npm run build` and then `npm start`. Use these instead of `npm run dev`, which doesn't fully work for other devices.
+2. The terminal prints a **Network** address such as `http://192.168.1.23:3000`. If your Mac asks whether to allow incoming connections for "node", click **Allow**.
+3. On the iPhone (on the same Wi-Fi), open that address in **Safari**.
+4. Tap **Share → Add to Home Screen**. Listen now opens full-screen from its own icon.
+
+The Mac has to be on, with `npm start` running in the terminal. Books you import on the iPhone are saved on the iPhone.
+
+**Anywhere (put it online):** deploy the repository to [Vercel](https://vercel.com) (free for personal use). You get a permanent `https://` address that works on any network, and you add it to the home screen the same way.
+
+**iPhone tips:**
+- If you hear nothing, check the **silent switch** and the volume.
+- Keep the app on screen while listening: iOS pauses web speech when the phone locks or you switch apps. To stop the screen dimming, set **Settings → Display & Brightness → Auto-Lock** to a longer time.
+- For a more natural free voice, go to **Settings → Accessibility → Read & Speak (Spoken Content) → Voices → English** and download an **Enhanced** or **Premium** voice (for example *Ava (Premium)*). Then pick it in Listen's 🎤 menu.
+
 ## Using it
 
 1. **Import a PDF:** drag it onto the page or click the box to choose a file. It's prepared once and saved in your library.

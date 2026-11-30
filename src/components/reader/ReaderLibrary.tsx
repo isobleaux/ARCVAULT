@@ -111,7 +111,7 @@ export function ReaderLibrary() {
 
   return (
     <div className="min-h-screen bg-neutral-950">
-      <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+      <main className="mx-auto max-w-5xl px-4 pb-10 pt-[calc(2.5rem+env(safe-area-inset-top))] sm:px-6 sm:pb-14 sm:pt-[calc(3.5rem+env(safe-area-inset-top))]">
         <div className="mb-8">
           <h1 className="flex items-center gap-3 text-3xl font-bold text-white">
             <Headphones className="h-8 w-8 text-amber-500" />

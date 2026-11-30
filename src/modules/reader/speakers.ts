@@ -23,6 +23,8 @@ export interface Speaker {
   resume(): void;
   setRate(rate: number): void;
   prefetch(reqs: SpeakRequest[]): void;
+  /** Call synchronously inside a tap/click: iPhones only allow audio started by a gesture. */
+  unlock(): void;
   dispose(): void;
 }
 
@@ -93,6 +95,7 @@ export class BrowserSpeaker implements Speaker {
   resume(): void {}
   setRate(): void {}
   prefetch(): void {}
+  unlock(): void {}
   dispose(): void {
     this.stop();
   }
@@ -112,6 +115,19 @@ export class TtsRequestError extends Error {
   }
 }
 
+// One audio element shared by every neural voice: once a tap has unlocked it on iOS,
+// switching voices mid-book keeps working.
+let audioEl: HTMLAudioElement | null = null;
+let audioUnlocked = false;
+function sharedAudio(): HTMLAudioElement {
+  if (!audioEl) {
+    audioEl = new Audio();
+    audioEl.preload = "auto";
+    audioEl.setAttribute("playsinline", "");
+  }
+  return audioEl;
+}
+
 export class ElevenLabsSpeaker implements Speaker {
   readonly kind = "elevenlabs" as const;
   readonly canPauseNatively = true;
@@ -123,8 +139,7 @@ export class ElevenLabsSpeaker implements Speaker {
   private rate = 1;
 
   constructor(private voiceId: string) {
-    this.audio = new Audio();
-    this.audio.preload = "auto";
+    this.audio = sharedAudio();
   }
 
   private key(req: SpeakRequest) {
@@ -187,6 +202,15 @@ export class ElevenLabsSpeaker implements Speaker {
     for (const r of reqs) this.load(r).catch(() => {});
   }
 
+  unlock(): void {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    // Playing a silent clip during the tap lets later play() calls (after a network
+    // fetch) succeed on iOS Safari, which otherwise blocks them.
+    this.audio.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+    void this.audio.play().catch(() => {});
+  }
+
   async speak(req: SpeakRequest, onChar: (charIndex: number) => void): Promise<SpeakOutcome> {
     this.stop();
     let cancelled = false;
@@ -241,6 +265,7 @@ export class ElevenLabsSpeaker implements Speaker {
   stop(): void {
     this.audio.pause();
     this.audio.onended = null;
+    this.audio.onerror = null;
     this.settle("stopped");
   }
 

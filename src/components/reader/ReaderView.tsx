@@ -504,7 +504,7 @@ export function ReaderView({ bookId }: { bookId: string }) {
   return (
     <div className="min-h-screen bg-neutral-950 pb-44">
       {/* Top bar */}
-      <header className="sticky top-0 z-30 border-b border-neutral-800 bg-neutral-950/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b pt-[env(safe-area-inset-top)] border-neutral-800 bg-neutral-950/90 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
           <Link
             href="/"

@@ -10,10 +10,14 @@ const geistSans = Geist({
 export const metadata: Metadata = {
   title: "Listen — PDF to audiobook",
   description: "Import any PDF and have it read aloud like an audiobook, with natural pauses and page turns.",
+  applicationName: "Listen",
+  appleWebApp: { capable: true, title: "Listen", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {
   themeColor: "#0a0a0a",
+  // Draw under the notch/home bar; the layout pads itself with safe-area insets.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

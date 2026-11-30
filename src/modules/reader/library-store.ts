@@ -43,10 +43,23 @@ async function run<T>(
 }
 
 export async function hashFile(data: ArrayBuffer): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", data);
-  return Array.from(new Uint8Array(digest).slice(0, 12))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
+  // crypto.subtle only exists on https:// or localhost. When the app is opened from
+  // another device on the local network (http://192.168.x.x), fall back to FNV-1a.
+  if (typeof crypto !== "undefined" && crypto.subtle) {
+    const digest = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(digest).slice(0, 12))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+  const bytes = new Uint8Array(data);
+  let h1 = 0x811c9dc5;
+  let h2 = 0x01000193 ^ bytes.length;
+  for (let i = 0; i < bytes.length; i++) {
+    h1 = Math.imul(h1 ^ bytes[i], 0x01000193);
+    h2 = Math.imul(h2 ^ bytes[i], 0x5bd1e995);
+  }
+  const hex = (n: number) => (n >>> 0).toString(16).padStart(8, "0");
+  return `${hex(h1)}${hex(h2)}${bytes.length.toString(16).padStart(8, "0")}`;
 }
 
 export async function listBooks(): Promise<BookRecord[]> {
